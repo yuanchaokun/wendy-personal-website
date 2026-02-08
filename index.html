@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hi, I'm Wendy! ✨</title>
+    
+    <!-- Fonts: Nunito (Rounded sans for En), Noto Sans SC (Clean sans for CN) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-cream: #FFFBF0; /* Warm Cream */
+            --bg-card: #FFFFFF;
+            --text-main: #4A403A;
+            --accent-pink: #FF9EAA; /* Cute Coral Pink */
+            --accent-yellow: #FFD369;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-main);
+            font-family: 'Nunito', 'Noto Sans SC', sans-serif; /* Clean font stack */
+            overflow-x: hidden;
+        }
+
+        /* Specific class for Chinese text to ensure it uses the clean font */
+        .cn-text {
+            font-family: 'Noto Sans SC', sans-serif;
+            font-weight: 400;
+        }
+
+        /* Navigation */
+        .nav-pill {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        /* Scrolly Layout */
+        .scrolly-container {
+            display: flex;
+            flex-direction: column; /* Mobile default: Photo Top, Text Bottom */
+            position: relative;
+        }
+        @media (min-width: 768px) {
+            .scrolly-container { flex-direction: row; }
+        }
+
+        /* Sticky Left Panel (Photo Frame) */
+        .sticky-photo {
+            flex: 1;
+            position: sticky;
+            top: 0;
+            height: 45vh; /* Mobile height */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            z-index: 10;
+            background-color: var(--bg-cream);
+            transition: height 0.3s ease;
+        }
+
+        @media (min-width: 768px) {
+            .sticky-photo {
+                height: 100vh; /* Desktop height */
+                padding: 2rem;
+            }
+        }
+
+        .photo-frame {
+            width: 260px; /* Smaller on mobile */
+            height: 300px;
+            background: white;
+            padding: 10px 10px 40px 10px; /* Polaroid style bottom padding */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: rotate(-2deg);
+            transition: transform 0.5s ease;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .photo-frame {
+                width: 320px;
+                height: 400px;
+                padding: 15px 15px 50px 15px;
+            }
+        }
+        
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* CRITICAL FIX: Align image to the top to prevent cutting off heads */
+            object-position: top center; 
+            border-radius: 2px;
+            background-color: #eee;
+        }
+
+        .photo-caption {
+            position: absolute;
+            bottom: 12px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-family: 'Nunito', sans-serif;
+            color: #888;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        @media (min-width: 768px) {
+            .photo-caption {
+                bottom: 15px;
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Scrolling Right Panel (Chat Bubbles) */
+        .scrolling-story {
+            flex: 1;
+            padding-bottom: 10vh;
+            position: relative;
+            z-index: 20;
+            margin-top: -20px; /* Overlap slightly on mobile */
+        }
+        @media (min-width: 768px) {
+            .scrolling-story {
+                padding-bottom: 20vh;
+                margin-top: 0;
+            }
+        }
+
+        .story-step {
+            min-height: 50vh; /* Reduced from 90vh for Mobile */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1rem 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .story-step {
+                min-height: 90vh; /* Restore for Desktop */
+                padding: 2rem;
+            }
+        }
+
+        .chat-bubble {
+            background: rgba(255, 255, 255, 0.95); /* Slightly transparent on mobile */
+            padding: 1.5rem;
+            border-radius: 20px;
+            border-bottom-left-radius: 2px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            max-width: 520px;
+            margin-bottom: 1rem;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            position: relative;
+            backdrop-filter: blur(5px);
+        }
+        @media (min-width: 768px) {
+            .chat-bubble {
+                padding: 2.5rem;
+                background: white;
+            }
+        }
+
+        .story-step.is-active .chat-bubble {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .avatar-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-pink);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: -15px;
+            margin-left: -5px;
+            z-index: 20;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        @media (min-width: 768px) {
+            .avatar-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+                margin-bottom: -20px;
+                margin-left: -10px;
+            }
+        }
+
+        /* Stickers / Decorations */
+        .sticker {
+            position: absolute;
+            z-index: 30;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        /* Gallery Grid */
+        .gallery-item {
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        .gallery-item:hover {
+            transform: scale(1.03) rotate(1deg);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center; /* Ensure top of head is visible in gallery too */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Nav -->
+    <nav class="fixed top-4 md:top-6 left-0 right-0 z-50 flex justify-center pointer-events-none">
+        <div class="nav-pill px-4 py-2 md:px-6 md:py-3 flex items-center gap-4 md:gap-6 pointer-events-auto shadow-lg">
+            <span class="font-bold text-base md:text-lg text-[#4A403A]">Wendy Wang</span>
+            <div class="h-4 w-px bg-gray-300"></div>
+            <div class="flex gap-4">
+                <a href="https://www.instagram.com/wendywang375" target="_blank" class="text-gray-400 hover:text-[#FF9EAA] transition">
+                    <i class="fab fa-instagram text-lg md:text-xl"></i>
+                </a>
+                <a href="https://www.xiaohongshu.com/user/profile/5b99d78cce633e0001e5d24f" target="_blank" class="text-gray-400 hover:text-[#ff2442] transition">
+                    <!-- Simple XHS text icon or SVG -->
+                    <span class="font-bold text-xs md:text-sm">小红书</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="min-h-screen flex flex-col justify-center items-center text-center px-6 relative">
+        <!-- Cute decorative background blobs -->
+        <div class="absolute top-20 left-20 w-32 h-32 bg-[#FFD369] rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-pulse"></div>
+        <div class="absolute bottom-20 right-20 w-40 h-40 bg-[#FF9EAA] rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-pulse" style="animation-delay: 1s"></div>
+
+        <div class="relative z-10 mt-10 md:mt-0">
+            <div class="inline-block px-4 py-1 bg-[#FF9EAA] text-white rounded-full text-sm font-bold mb-4 transform -rotate-2">
+                Senior Hair Stylist ✨
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 text-[#4A403A]">
+                Hi, I'm Wendy! <br>
+                <span class="text-3xl md:text-5xl cn-text font-normal mt-3 block text-[#9A836D]">很高兴认识你</span>
+            </h1>
+            <p class="max-w-lg mx-auto text-lg text-gray-600 leading-relaxed mb-8 font-medium">
+                I've spent 20 years doing what I love: helping people find their perfect style. Currently based in Beijing.
+            </p>
+            <p class="cn-text text-xl text-[#9A836D] leading-relaxed">
+                做发型师20年啦，最大的快乐就是看到客人照镜子时惊喜的眼神。<br>
+                我在北京，用心打理每一根发丝。
+            </p>
+        </div>
+
+        <div class="absolute bottom-10 animate-bounce text-[#FF9EAA]">
+            <i class="fas fa-chevron-down text-2xl"></i>
+        </div>
+    </header>
+
+    <!-- SCROLLYTELLING SECTION -->
+    <div class="scrolly-container">
+        
+        <!-- Sticky Left (Top on Mobile): Photo Frame -->
+        <div class="sticky-photo">
+            <div class="photo-frame" id="photo-frame">
+                <!-- Image changes dynamically via JS -->
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendy-理发1.45i6pmdinh.jpg" id="dynamic-img" alt="Wendy's Work">
+                <div class="photo-caption" id="photo-caption">Work Scene • 工作场景</div>
+                
+                <!-- Cute sticker decoration -->
+                <div class="sticker -top-4 -right-4 text-3xl md:text-4xl">✨</div>
+            </div>
+        </div>
+
+        <!-- Scrolling Right (Bottom on Mobile): The Story -->
+        <div class="scrolling-story">
+            
+            <!-- Chapter 1 -->
+            <div class="story-step" data-img="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendy-理发1.45i6pmdinh.jpg" data-caption="Work Scene • 专注细节">
+                <div class="avatar-icon"><i class="fas fa-cut"></i></div>
+                <div class="chat-bubble">
+                    <span class="text-xs font-bold text-[#FF9EAA] uppercase tracking-wider mb-1 block">Chapter 01 • The Beginning</span>
+                    <h3 class="text-xl md:text-2xl font-bold mb-3">Everything started at SuikiSuiki.</h3>
+                    <p class="text-gray-600 mb-4 text-sm">
+                        It was rigorous training. I apprenticed under masters SUIKI and INAM. I even got to assist for Tony Leung Chiu-wai!
+                    </p>
+                    <hr class="border-gray-100 my-3">
+                    <p class="cn-text text-base md:text-lg text-[#5d5550] leading-relaxed">
+                        那是我的起步阶段。在 SuikiSuiki 当学徒的日子真的很苦，但也真的学到了东西。那时候每天都在练基本功，心里就想把剪刀用好。最难忘的是有一次给梁朝伟做助手，紧张得手心出汗，但也见识了什么是真正的大师风范。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Chapter 2 -->
+            <div class="story-step" data-img="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendy-理发3.6m4f4jkeju.jpg" data-caption="Work Scene • 造型创作">
+                <div class="avatar-icon" style="background: #FFD369"><i class="fas fa-palette"></i></div>
+                <div class="chat-bubble">
+                    <span class="text-xs font-bold text-[#FF9EAA] uppercase tracking-wider mb-1 block">Chapter 02 • The French Touch</span>
+                    <h3 class="text-xl md:text-2xl font-bold mb-3">Learning the Art of "French Style".</h3>
+                    <p class="text-gray-600 mb-4 text-sm">
+                        At Catherine de France, I worked with clients from all over the world. I learned to speak English fluently and understood how to create effortless, harmonious styles.
+                    </p>
+                    <hr class="border-gray-100 my-3">
+                    <p class="cn-text text-base md:text-lg text-[#5d5550] leading-relaxed">
+                        后来我去了法式沙龙。那里的氛围特别好，客人来自世界各地。我开始逼着自己说英语，也慢慢懂了什么是“法式慵懒”——看起来不费力，其实全是功夫。那七年，我的审美好像被打开了一样。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Chapter 3 -->
+            <div class="story-step" data-img="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendy-理发5.7ehama109z.jpg" data-caption="Work Scene • 亲切沟通">
+                <div class="avatar-icon" style="background: #95E1D3"><i class="fas fa-users"></i></div>
+                <div class="chat-bubble">
+                    <span class="text-xs font-bold text-[#FF9EAA] uppercase tracking-wider mb-1 block">Chapter 03 • Community</span>
+                    <h3 class="text-xl md:text-2xl font-bold mb-3">Making friends at G's Vari.</h3>
+                    <p class="text-gray-600 mb-4 text-sm">
+                        I became the go-to stylist for the American expat community in Beijing. I loved connecting with families and creating styles that made them feel at home.
+                    </p>
+                    <hr class="border-gray-100 my-3">
+                    <p class="cn-text text-base md:text-lg text-[#5d5550] leading-relaxed">
+                        在 G's Vari 的日子很开心，认识了很多环球影城的朋友。大家不仅仅是理发，更像是来找老朋友聊天。我也越来越擅长处理欧美人的发质和那种渐变色的染发 (Balayage)，看到客人满意的笑容是我最有成就感的时候。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Chapter 4 -->
+            <div class="story-step" data-img="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendy-理发7.1lccczdk10.jpg" data-caption="Work Scene • 追求完美">
+                <div class="avatar-icon" style="background: #F38181"><i class="fas fa-gem"></i></div>
+                <div class="chat-bubble">
+                    <span class="text-xs font-bold text-[#FF9EAA] uppercase tracking-wider mb-1 block">Chapter 04 • Professionalism</span>
+                    <h3 class="text-xl md:text-2xl font-bold mb-3">The Highest Standards at CITIC.</h3>
+                    <p class="text-gray-600 mb-4 text-sm">
+                        Working at CITIC Bank HQ taught me discretion and precision. Serving VVIPs requires not just skill, but perfect etiquette.
+                    </p>
+                    <hr class="border-gray-100 my-3">
+                    <p class="cn-text text-base md:text-lg text-[#5d5550] leading-relaxed">
+                        这几年在中信银行总部服务高管，环境完全不一样了。这里要求绝对的专业和得体。每一刀都要精准，每一个细节都要照顾到。这让我变得更加沉稳和细致。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Future -->
+            <div class="story-step" data-img="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendy-理发10.1sfk8ezpgh.jpg" data-caption="Work Scene • 持续热爱">
+                <div class="avatar-icon" style="background: #AA96DA"><i class="fas fa-star"></i></div>
+                <div class="chat-bubble">
+                    <span class="text-xs font-bold text-[#FF9EAA] uppercase tracking-wider mb-1 block">Future • Next Chapter</span>
+                    <h3 class="text-xl md:text-2xl font-bold mb-3">The Adventure Continues</h3>
+                    <p class="text-gray-600 mb-4 text-sm">
+                        Style is a never-ending journey. I'm always learning, always exploring, and ready for whatever comes next!
+                    </p>
+                    <hr class="border-gray-100 my-3">
+                    <p class="cn-text text-base md:text-lg text-[#5d5550] leading-relaxed">
+                        这就是我的故事，但远没有结束。<br>
+                        美是无限的，我也是。我会一直剪下去，一直学下去，期待在未来遇见更多有趣的人和事！
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PORTFOLIO GRID -->
+    <section class="py-20 px-6 max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-[#4A403A]">My Work Diary</h2>
+            <p class="cn-text text-gray-500 mt-2 text-xl">✨ 一些我很喜欢的作品 ✨</p>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <!-- 9 Images (Restored Original Links) -->
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendy-简历九张作品.70aur0cwwi.png" class="w-full h-full object-cover rounded-xl" alt="Haircut & Highlight">
+            </div>
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/2.1apifel3iy.png" class="w-full h-full object-cover rounded-xl" alt="Haircut & Blow Dry">
+            </div>
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendy-简历九张作品-(1).26lzuvs7ta.png" class="w-full h-full object-cover rounded-xl" alt="Haircut">
+            </div>
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/4.6ikt2ee3h3.png" class="w-full h-full object-cover rounded-xl" alt="Balayage">
+            </div>
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/8.70auqzfh1q.png" class="w-full h-full object-cover rounded-xl" alt="Haircut & Highlight">
+            </div>
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/6.1ovy69tedv.png" class="w-full h-full object-cover rounded-xl" alt="Color & Blow Dry">
+            </div>
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/7.45i6l70aa9.png" class="w-full h-full object-cover rounded-xl" alt="Creative Coloring">
+            </div>
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/3.86u5zl4dnd.png" class="w-full h-full object-cover rounded-xl" alt="Braid Hairstyle">
+            </div>
+            <div class="gallery-item group">
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/9.8s3tlvytxp.png" class="w-full h-full object-cover rounded-xl" alt="Hair Updo">
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-20 text-center bg-[#FFFBF0] relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#FF9EAA] to-transparent opacity-30"></div>
+        
+        <h2 class="cn-text text-3xl text-[#4A403A] mb-6">"一起创造美！"</h2>
+        <p class="text-sm text-gray-500 mb-8 font-bold">LET'S CREATE SOMETHING BEAUTIFUL</p>
+        
+        <!-- Email Button -->
+        <a href="mailto:wendywenjing55@gmail.com" class="inline-block px-8 py-3 bg-[#4A403A] text-white rounded-full font-bold hover:bg-[#FF9EAA] transition transform hover:-translate-y-1 shadow-lg mb-12">
+            Send me an Email 💌
+        </a>
+
+        <!-- WeChat Section -->
+        <div class="flex flex-col items-center mt-8">
+            <div class="bg-white p-4 rounded-xl shadow-md rotate-2 hover:rotate-0 transition-transform duration-300">
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Scan to Connect</p>
+                <img src="https://yuanchaokun.github.io/picx-images-hosting/Wendyi简历发型作品/Wendywechat.5j4ptnv1vq.jpg" alt="WeChat QR Code" class="w-32 h-32 md:w-40 md:h-40 object-cover rounded-lg object-top">
+                <p class="text-xs text-[#4A403A] mt-2 font-bold"><i class="fab fa-weixin text-green-500 mr-1"></i> WeChat</p>
+            </div>
+        </div>
+        
+        <p class="text-[10px] text-gray-400 mt-12">© 2024 Wendy Wang. Made with ❤️.</p>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        const steps = document.querySelectorAll('.story-step');
+        const dynamicImg = document.getElementById('dynamic-img');
+        const photoCaption = document.getElementById('photo-caption');
+        const photoFrame = document.getElementById('photo-frame');
+
+        steps.forEach((step, i) => {
+            ScrollTrigger.create({
+                trigger: step,
+                start: "top center",
+                end: "bottom center",
+                onEnter: () => updatePhoto(step),
+                onEnterBack: () => updatePhoto(step),
+                toggleClass: "is-active",
+            });
+        });
+
+        function updatePhoto(step) {
+            // Cute rotation effect when changing photos
+            const randomRotate = Math.random() * 4 - 2; // Random between -2 and 2 deg
+            
+            gsap.to(photoFrame, {
+                rotation: randomRotate,
+                scale: 0.95,
+                duration: 0.2,
+                onComplete: () => {
+                    dynamicImg.src = step.dataset.img;
+                    photoCaption.innerText = step.dataset.caption;
+                    gsap.to(photoFrame, { scale: 1, duration: 0.3, ease: "back.out(1.7)" });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
